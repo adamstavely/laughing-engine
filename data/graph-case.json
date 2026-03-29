@@ -1,0 +1,390 @@
+{
+  "entities": [
+    {
+      "id": "harmon",
+      "label": "Jordan Harmon",
+      "short": "HARMON",
+      "type": "person",
+      "role": "CFO · DEFENDANT",
+      "risk": "critical"
+    },
+    {
+      "id": "voss",
+      "label": "Morgan Voss",
+      "short": "VOSS",
+      "type": "person",
+      "role": "Controller",
+      "risk": "high"
+    },
+    {
+      "id": "meridian",
+      "label": "Meridian Holdings LLC",
+      "short": "MERIDIAN",
+      "type": "org",
+      "role": "Shell entity",
+      "risk": "critical"
+    },
+    {
+      "id": "finn",
+      "label": "Finn Reeves",
+      "short": "FINN",
+      "type": "person",
+      "role": "Director",
+      "risk": "high"
+    },
+    {
+      "id": "terravest",
+      "label": "TerraVest Partners",
+      "short": "TERRA",
+      "type": "org",
+      "role": "Investment vehicle",
+      "risk": "high"
+    },
+    {
+      "id": "offshore",
+      "label": "Offshore Signal Ltd",
+      "short": "OFFSH",
+      "type": "legal",
+      "role": "Offshore SPV",
+      "risk": "critical"
+    },
+    {
+      "id": "fintech",
+      "label": "Signal FinTech Inc",
+      "short": "FINT",
+      "type": "financial",
+      "role": "Payments",
+      "risk": "medium"
+    },
+    {
+      "id": "reeves",
+      "label": "Alex Reeves",
+      "short": "REEVES",
+      "type": "person",
+      "role": "Advisor",
+      "risk": "medium"
+    },
+    {
+      "id": "webb",
+      "label": "Sam Webb",
+      "short": "WEBB",
+      "type": "person",
+      "role": "Counsel",
+      "risk": "medium"
+    },
+    {
+      "id": "chen",
+      "label": "Dr. Lena Chen",
+      "short": "CHEN",
+      "type": "person",
+      "role": "Expert",
+      "risk": "low"
+    },
+    {
+      "id": "pacific",
+      "label": "Pacific National Bank",
+      "short": "PNB",
+      "type": "org",
+      "role": "Lender",
+      "risk": "medium"
+    },
+    {
+      "id": "fnb",
+      "label": "First National Bancorp",
+      "short": "FNB",
+      "type": "org",
+      "role": "Correspondent",
+      "risk": "low"
+    },
+    {
+      "id": "auditor",
+      "label": "Stark & Co LLP",
+      "short": "STARK",
+      "type": "org",
+      "role": "Auditor",
+      "risk": "low"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "harmon",
+      "target": "meridian",
+      "type": "employed_by",
+      "label": "Employed By",
+      "weight": 5,
+      "year": 2019,
+      "month": 3,
+      "docs": 24,
+      "prov": [{ "bates": "HV-000123", "filename": "Employment.pdf", "page": "3" }],
+      "attrs": ["Signed offer letter on file", "Payroll records through 2021"]
+    },
+    {
+      "id": "e2",
+      "source": "harmon",
+      "target": "voss",
+      "type": "communicated",
+      "label": "Communicated",
+      "weight": 4,
+      "year": 2020,
+      "month": 6,
+      "docs": 18,
+      "prov": [{ "bates": "HV-000456", "filename": "Emails.zip", "page": "12" }],
+      "attrs": ["Email thread re: Meridian cash"]
+    },
+    {
+      "id": "e3",
+      "source": "meridian",
+      "target": "offshore",
+      "type": "controlled_by",
+      "label": "Controls",
+      "weight": 5,
+      "year": 2018,
+      "month": 11,
+      "docs": 32,
+      "prov": [{ "bates": "MER-009001", "filename": "Org chart.pdf", "page": "1" }],
+      "attrs": ["Board resolution appointing manager"]
+    },
+    {
+      "id": "e4",
+      "source": "meridian",
+      "target": "finn",
+      "type": "board",
+      "label": "Board Member",
+      "weight": 3,
+      "year": 2019,
+      "month": 1,
+      "docs": 8,
+      "prov": [],
+      "attrs": ["Listed on annual filing"]
+    },
+    {
+      "id": "e5",
+      "source": "terravest",
+      "target": "meridian",
+      "type": "financial",
+      "label": "Financial",
+      "weight": 4,
+      "year": 2019,
+      "month": 7,
+      "docs": 15,
+      "prov": [],
+      "attrs": ["Capital contribution schedule"]
+    },
+    {
+      "id": "e6",
+      "source": "fintech",
+      "target": "offshore",
+      "type": "subsidiary",
+      "label": "Subsidiary",
+      "weight": 3,
+      "year": 2020,
+      "month": 2,
+      "docs": 6,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e7",
+      "source": "reeves",
+      "target": "harmon",
+      "type": "communicated",
+      "label": "Communicated",
+      "weight": 2,
+      "year": 2020,
+      "month": 9,
+      "docs": 4,
+      "prov": [],
+      "attrs": ["Advisory calls"]
+    },
+    {
+      "id": "e8",
+      "source": "webb",
+      "target": "harmon",
+      "type": "counsel",
+      "label": "Legal Counsel",
+      "weight": 3,
+      "year": 2021,
+      "month": 4,
+      "docs": 11,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e9",
+      "source": "chen",
+      "target": "pacific",
+      "type": "reported_to",
+      "label": "Reports To",
+      "weight": 2,
+      "year": 2018,
+      "month": 5,
+      "docs": 3,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e10",
+      "source": "pacific",
+      "target": "fnb",
+      "type": "transacted",
+      "label": "Transacted",
+      "weight": 4,
+      "year": 2019,
+      "month": 8,
+      "docs": 22,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e11",
+      "source": "harmon",
+      "target": "terravest",
+      "type": "invested",
+      "label": "Investment",
+      "weight": 3,
+      "year": 2020,
+      "month": 1,
+      "docs": 9,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e12",
+      "source": "auditor",
+      "target": "fintech",
+      "type": "audited",
+      "label": "Audited",
+      "weight": 2,
+      "year": 2021,
+      "month": 3,
+      "docs": 5,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e13",
+      "source": "voss",
+      "target": "meridian",
+      "type": "employed_by",
+      "label": "Employed By",
+      "weight": 4,
+      "year": 2019,
+      "month": 4,
+      "docs": 14,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e14",
+      "source": "offshore",
+      "target": "fintech",
+      "type": "financial",
+      "label": "Financial",
+      "weight": 3,
+      "year": 2020,
+      "month": 8,
+      "docs": 7,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e15",
+      "source": "finn",
+      "target": "terravest",
+      "type": "board",
+      "label": "Board Member",
+      "weight": 2,
+      "year": 2018,
+      "month": 12,
+      "docs": 4,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e16",
+      "source": "harmon",
+      "target": "offshore",
+      "type": "communicated",
+      "label": "Communicated",
+      "weight": 4,
+      "year": 2020,
+      "month": 11,
+      "docs": 19,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e17",
+      "source": "reeves",
+      "target": "webb",
+      "type": "shared_attr",
+      "label": "Shared Attribute",
+      "weight": 1,
+      "year": 2021,
+      "month": 2,
+      "docs": 2,
+      "prov": [],
+      "attrs": ["Same registered address on one form"]
+    },
+    {
+      "id": "e18",
+      "source": "pacific",
+      "target": "harmon",
+      "type": "communicated",
+      "label": "Communicated",
+      "weight": 3,
+      "year": 2019,
+      "month": 9,
+      "docs": 10,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e19",
+      "source": "chen",
+      "target": "harmon",
+      "type": "communicated",
+      "label": "Communicated",
+      "weight": 2,
+      "year": 2020,
+      "month": 4,
+      "docs": 5,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "e20",
+      "source": "meridian",
+      "target": "fnb",
+      "type": "financial",
+      "label": "Financial",
+      "weight": 3,
+      "year": 2020,
+      "month": 5,
+      "docs": 8,
+      "prov": [],
+      "attrs": []
+    }
+  ],
+  "clusters": [
+    {
+      "id": "c_exec",
+      "name": "Executive / Control",
+      "color": "#b03030",
+      "memberIds": ["harmon", "voss", "meridian", "finn"]
+    },
+    {
+      "id": "c_shell",
+      "name": "Shell Network",
+      "color": "#6b47a0",
+      "memberIds": ["terravest", "offshore", "fintech", "meridian"]
+    },
+    {
+      "id": "c_prof",
+      "name": "Professional / Advisory",
+      "color": "#2a5f8f",
+      "memberIds": ["reeves", "webb", "chen", "pacific", "fnb"]
+    }
+  ]
+}

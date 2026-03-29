@@ -1,0 +1,43 @@
+{
+  "entities": [
+    {
+      "id": "harmon",
+      "label": "Jordan Harmon",
+      "short": "HARMON",
+      "type": "person",
+      "role": "CFO",
+      "risk": "critical"
+    },
+    {
+      "id": "meridian",
+      "label": "Meridian Holdings LLC",
+      "short": "MERIDIAN",
+      "type": "org",
+      "role": "Shell entity",
+      "risk": "critical"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "harmon",
+      "target": "meridian",
+      "type": "employed_by",
+      "label": "Employed By",
+      "weight": 5,
+      "year": 2019,
+      "month": 3,
+      "docs": 24,
+      "prov": [{ "bates": "HV-000001", "filename": "Offer.pdf", "page": "1" }],
+      "attrs": ["Minimal fixture"]
+    }
+  ],
+  "clusters": [
+    {
+      "id": "c_demo",
+      "name": "Executive / Control",
+      "color": "#b03030",
+      "memberIds": ["harmon", "meridian"]
+    }
+  ]
+}

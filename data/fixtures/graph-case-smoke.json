@@ -1,0 +1,154 @@
+{
+  "entities": [
+    {
+      "id": "harmon",
+      "label": "Jordan Harmon",
+      "short": "HARMON",
+      "type": "person",
+      "role": "CFO · DEFENDANT",
+      "risk": "critical"
+    },
+    {
+      "id": "voss",
+      "label": "Morgan Voss",
+      "short": "VOSS",
+      "type": "person",
+      "role": "Controller",
+      "risk": "high"
+    },
+    {
+      "id": "meridian",
+      "label": "Meridian Holdings LLC",
+      "short": "MERIDIAN",
+      "type": "org",
+      "role": "Shell entity",
+      "risk": "critical"
+    },
+    {
+      "id": "finn",
+      "label": "Finn Reeves",
+      "short": "FINN",
+      "type": "person",
+      "role": "Director",
+      "risk": "high"
+    },
+    {
+      "id": "terravest",
+      "label": "TerraVest Partners",
+      "short": "TERRA",
+      "type": "org",
+      "role": "Investment vehicle",
+      "risk": "high"
+    },
+    {
+      "id": "offshore",
+      "label": "Offshore Signal Ltd",
+      "short": "OFFSH",
+      "type": "legal",
+      "role": "Offshore SPV",
+      "risk": "critical"
+    },
+    {
+      "id": "fintech",
+      "label": "Signal FinTech Inc",
+      "short": "FINT",
+      "type": "financial",
+      "role": "Payments",
+      "risk": "medium"
+    }
+  ],
+  "edges": [
+    {
+      "id": "s1",
+      "source": "harmon",
+      "target": "meridian",
+      "type": "employed_by",
+      "label": "Employed By",
+      "weight": 5,
+      "year": 2019,
+      "month": 3,
+      "docs": 24,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "s2",
+      "source": "harmon",
+      "target": "voss",
+      "type": "communicated",
+      "label": "Communicated",
+      "weight": 4,
+      "year": 2020,
+      "month": 6,
+      "docs": 18,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "s3",
+      "source": "meridian",
+      "target": "offshore",
+      "type": "controlled_by",
+      "label": "Controls",
+      "weight": 5,
+      "year": 2018,
+      "month": 11,
+      "docs": 32,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "s4",
+      "source": "offshore",
+      "target": "fintech",
+      "type": "financial",
+      "label": "Financial",
+      "weight": 3,
+      "year": 2020,
+      "month": 8,
+      "docs": 7,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "s5",
+      "source": "finn",
+      "target": "terravest",
+      "type": "board",
+      "label": "Board Member",
+      "weight": 2,
+      "year": 2018,
+      "month": 12,
+      "docs": 4,
+      "prov": [],
+      "attrs": []
+    },
+    {
+      "id": "s6",
+      "source": "terravest",
+      "target": "meridian",
+      "type": "financial",
+      "label": "Financial",
+      "weight": 4,
+      "year": 2019,
+      "month": 7,
+      "docs": 15,
+      "prov": [],
+      "attrs": []
+    }
+  ],
+  "clusters": [
+    {
+      "id": "c_exec",
+      "name": "Executive / Control",
+      "color": "#b03030",
+      "memberIds": ["harmon", "voss", "meridian", "finn"]
+    },
+    {
+      "id": "c_shell",
+      "name": "Shell Network",
+      "color": "#6b47a0",
+      "memberIds": ["terravest", "offshore", "fintech", "meridian"]
+    }
+  ]
+}

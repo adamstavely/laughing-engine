@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --bg-base: #f5f3ef;
+  --bg-surface: #faf9f7;
+  --bg-raised: #ffffff;
+  --bg-deep: #ede9e3;
+  --border: #ddd8d0;
+  --border-bright: #c8c1b6;
+  --accent: #8a6230;
+  --accent-dim: #b8915a;
+  --accent-glow: rgba(138, 98, 48, 0.07);
+  --accent-glow2: rgba(138, 98, 48, 0.14);
+  --text-primary: #1e1b17;
+  --text-secondary: #5c5448;
+  --text-muted: #9e9488;
+  --ego-canvas-bg: #f9f7f5;
+  --purple: #6b47a0;
+  --amber: #a05c20;
+  --green: #2d7a4f;
+  --font-serif: 'DM Serif Display', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Instrument Sans', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg-base);
+}
