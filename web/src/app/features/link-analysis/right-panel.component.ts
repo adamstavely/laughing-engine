@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import type { CaseGraphPayload } from '../../data/graph.model';
 import { WorkspaceStoreService } from '../../core/state/workspace-store.service';
 import { computeTrust } from '../../trust/trust-utils';
@@ -7,6 +7,7 @@ import { AdjacencyMatrixComponent } from './adjacency-matrix.component';
 @Component({
   selector: 'app-right-panel',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdjacencyMatrixComponent],
   template: `
     @if (graph(); as g) {
@@ -30,7 +31,7 @@ import { AdjacencyMatrixComponent } from './adjacency-matrix.component';
             @case ('provenance') {
               @if (edge(); as e) {
                 <section class="trust">
-                  <h3 [style.color]="trust(e).verdictColor">{{ trust(e).verdict }}</h3>
+                  <h3 [class]="'verdict--' + trust(e).verdict.toLowerCase()">{{ trust(e).verdict }}</h3>
                   <p class="sub">{{ trust(e).summary }}</p>
                 </section>
                 <section>
@@ -128,6 +129,10 @@ import { AdjacencyMatrixComponent } from './adjacency-matrix.component';
         font-size: 18px;
         margin: 0 0 4px;
       }
+      .verdict--supported    { color: var(--green); }
+      .verdict--corroborated { color: var(--teal); }
+      .verdict--tentative    { color: var(--accent); }
+      .verdict--inferred     { color: var(--amber); }
       h4 {
         font-family: var(--font-mono);
         font-size: 10px;

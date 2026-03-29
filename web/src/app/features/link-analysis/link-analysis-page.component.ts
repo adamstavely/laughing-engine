@@ -1,8 +1,9 @@
-import { Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { caseGraphQuery } from '../../data/graph-queries';
 import { WorkspaceStoreService } from '../../core/state/workspace-store.service';
 import { EgoSigmaComponent } from './ego-sigma.component';
+import { EgoToolbarComponent } from './ego-toolbar.component';
 import { NlQueryBarComponent } from './nl-query-bar.component';
 import { RightPanelComponent } from './right-panel.component';
 import { TimelineEchartsComponent } from './timeline-echarts.component';
@@ -10,8 +11,10 @@ import { TimelineEchartsComponent } from './timeline-echarts.component';
 @Component({
   selector: 'app-link-analysis-page',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EgoSigmaComponent,
+    EgoToolbarComponent,
     NlQueryBarComponent,
     RightPanelComponent,
     TimelineEchartsComponent,
@@ -36,44 +39,18 @@ import { TimelineEchartsComponent } from './timeline-echarts.component';
         <app-nl-query-bar [caseLabel]="'Demo · Meridian'" />
         <div class="la-main">
           <div class="ego-col">
-            <div class="ego-toolbar">
-              <span class="bc">
-                <span class="dot"></span>
-                <span class="bc-label">{{ snap()?.egoId ?? '—' }}</span>
-              </span>
-              <span class="toolbar-sp"></span>
-              <button
-                type="button"
-                [class.on]="snap()?.layoutMode === 'force'"
-                (click)="setLayout('force')"
-              >
-                FA2
-              </button>
-              <button
-                type="button"
-                [class.on]="snap()?.layoutMode === 'radial'"
-                (click)="setLayout('radial')"
-              >
-                Radial
-              </button>
-              <span class="sep">|</span>
-              <button type="button" [class.on]="snap()?.depth === 1" (click)="setDepth(1)">1-hop</button>
-              <button type="button" [class.on]="snap()?.depth === 2" (click)="setDepth(2)">2-hop</button>
-              <span class="sep">|</span>
-              <button type="button" [class.on]="snap()?.showClusters" (click)="toggleClusters()">
-                Communities
-              </button>
-              <span class="stats">{{ bundle.graph.entities.length }} entities · {{ bundle.graph.edges.length }} links</span>
-              @if (snap()?.showClusters) {
-                <span class="cluster-legend">
-                  @for (c of bundle.graph.clusters; track c.id) {
-                    <span class="leg-item"
-                      ><span class="leg-swatch" [style.background]="c.color"></span>{{ c.name }}</span
-                    >
-                  }
-                </span>
-              }
-            </div>
+            <app-ego-toolbar
+              [egoId]="snap()?.egoId ?? null"
+              [layoutMode]="snap()?.layoutMode ?? null"
+              [depth]="snap()?.depth ?? null"
+              [showClusters]="!!snap()?.showClusters"
+              [clusters]="bundle.graph.clusters"
+              [entityCount]="bundle.graph.entities.length"
+              [linkCount]="bundle.graph.edges.length"
+              (layoutChange)="setLayout($event)"
+              (depthChange)="setDepth($event)"
+              (clustersToggle)="toggleClusters()"
+            />
             <div class="ego-canvas">
               <app-ego-sigma [caseGraph]="bundle.graph" />
             </div>
@@ -140,7 +117,7 @@ import { TimelineEchartsComponent } from './timeline-echarts.component';
       }
       .la-grid {
         display: grid;
-        grid-template-rows: auto 1fr 130px;
+        grid-template-rows: auto 1fr var(--layout-timeline-h);
         flex: 1;
         min-height: 0;
       }
@@ -155,81 +132,6 @@ import { TimelineEchartsComponent } from './timeline-echarts.component';
         flex-direction: column;
         min-width: 0;
         border-right: 1px solid var(--border);
-      }
-      .ego-toolbar {
-        height: 36px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0 12px;
-        background: var(--bg-surface);
-        border-bottom: 1px solid var(--border);
-        font-family: var(--font-mono);
-        font-size: 10px;
-      }
-      .ego-toolbar button {
-        font: inherit;
-        letter-spacing: 0.04em;
-        padding: 3px 8px;
-        border-radius: 3px;
-        border: 1px solid var(--border);
-        background: transparent;
-        color: var(--text-muted);
-        cursor: pointer;
-      }
-      .ego-toolbar button.on {
-        background: var(--accent-glow);
-        border-color: var(--accent-dim);
-        color: var(--accent);
-      }
-      .bc {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--accent);
-      }
-      .bc .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--accent);
-      }
-      .bc-label {
-        text-transform: uppercase;
-      }
-      .toolbar-sp {
-        flex: 1;
-      }
-      .stats {
-        margin-left: auto;
-        color: var(--text-muted);
-      }
-      .cluster-legend {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-        margin-left: 8px;
-        max-width: 42%;
-        justify-content: flex-end;
-      }
-      .leg-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 9px;
-        color: var(--text-muted);
-        letter-spacing: 0.03em;
-      }
-      .leg-swatch {
-        width: 8px;
-        height: 8px;
-        border-radius: 2px;
-        border: 1px solid var(--border);
-        flex-shrink: 0;
-      }
-      .sep {
-        color: var(--border-bright);
       }
       .ego-canvas {
         flex: 1;

@@ -1,9 +1,9 @@
 import type { Edge } from '../data/graph.model';
+import { TRUST_COLORS } from '../data/graph-colors';
 
 export interface TrustResult {
   verdict: string;
   summary: string;
-  verdictColor: string;
 }
 
 /** PRD §3.4 — qualitative only, derived client-side from edge fields */
@@ -13,19 +13,14 @@ export function computeTrust(edge: Edge): TrustResult {
   const w = edge.weight;
 
   let verdict: string;
-  let color: string;
   if (docVol >= 20 && provCount >= 1 && w >= 4) {
     verdict = 'Supported';
-    color = '#2d7a4f';
   } else if (provCount >= 2 && w >= 3) {
     verdict = 'Corroborated';
-    color = '#1e7a70';
   } else if (docVol >= 8 || w >= 3) {
     verdict = 'Tentative';
-    color = '#8a6230';
   } else {
     verdict = 'Inferred';
-    color = '#a05c20';
   }
 
   const bits: string[] = [];
@@ -35,7 +30,11 @@ export function computeTrust(edge: Edge): TrustResult {
 
   return {
     verdict,
-    verdictColor: color,
     summary: bits.length ? bits.join(' · ') : 'Limited corroboration in mock data',
   };
+}
+
+/** Resolve a verdict string to its theme color (for canvas renderers only). */
+export function trustVerdictColor(verdict: string): string {
+  return TRUST_COLORS[verdict] ?? '#9e9488';
 }

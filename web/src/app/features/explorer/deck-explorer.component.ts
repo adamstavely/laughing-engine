@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, effect, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, input, viewChild } from '@angular/core';
 import { Deck } from '@deck.gl/core';
 
 type DeckInstance = InstanceType<typeof Deck>;
@@ -6,25 +6,12 @@ import { OrthographicView } from '@deck.gl/core';
 import { ScatterplotLayer } from '@deck.gl/layers';
 import type { ExplorerGraphPayload } from '../../data/graph.model';
 import { columnarToScatterPoints } from '../../data/explorer-graph';
-
-const CLUSTER_PALETTE: [number, number, number][] = [
-  [138, 98, 48],
-  [42, 95, 143],
-  [107, 71, 160],
-  [45, 122, 79],
-  [176, 48, 48],
-  [160, 92, 32],
-  [30, 122, 112],
-  [160, 68, 110],
-  [80, 80, 120],
-  [100, 140, 90],
-  [140, 100, 60],
-  [90, 110, 130],
-];
+import { CLUSTER_PALETTE } from '../../data/graph-colors';
 
 @Component({
   selector: 'app-deck-explorer',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="deck-host" #host></div>`,
   styles: [
     `

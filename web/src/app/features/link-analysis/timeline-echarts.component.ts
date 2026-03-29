@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   OnDestroy,
@@ -11,6 +12,7 @@ import {
 import * as echarts from 'echarts';
 import type { Edge } from '../../data/graph.model';
 import { WorkspaceStoreService } from '../../core/state/workspace-store.service';
+import { COLOR_AXIS_LABEL, COLOR_EDGE_SELECTED, COLOR_NODE_DEFAULT } from '../../data/graph-colors';
 
 /** datazoom fires many times per second while dragging — debounce store updates to avoid Sigma/FA2 storms. */
 const TIME_RANGE_DEBOUNCE_MS = 150;
@@ -18,6 +20,7 @@ const TIME_RANGE_DEBOUNCE_MS = 150;
 @Component({
   selector: 'app-timeline-echarts',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="tl-host" #host></div>`,
   styles: [
     `
@@ -93,7 +96,7 @@ export class TimelineEchartsComponent implements AfterViewInit, OnDestroy {
         min: 2017,
         max: 2024,
         splitLine: { show: false },
-        axisLabel: { fontFamily: 'JetBrains Mono', fontSize: 9, color: '#9e9488' },
+        axisLabel: { fontFamily: 'JetBrains Mono', fontSize: 9, color: COLOR_AXIS_LABEL },
       },
       yAxis: { type: 'value', show: false, min: 0, max: 1 },
       dataZoom: [
@@ -114,7 +117,7 @@ export class TimelineEchartsComponent implements AfterViewInit, OnDestroy {
             value: [x, y],
             edgeId: id,
             itemStyle: {
-              color: id === sel ? '#8a6230' : '#2a5f8f',
+              color: id === sel ? COLOR_EDGE_SELECTED : COLOR_NODE_DEFAULT,
             },
             symbolSize: id === sel ? 8 : 5,
           })),

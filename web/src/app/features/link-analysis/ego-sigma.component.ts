@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   OnDestroy,
@@ -9,38 +10,18 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import forceAtlas2 from 'graphology-layout-forceatlas2';
 import Sigma from 'sigma';
 import { buildEgoGraphology } from '../../data/ego-graph';
-import { ENTITY_RGB, hexToRgb } from '../../data/graph-colors';
+import {
+  COLOR_EDGE_DEFAULT,
+  COLOR_EDGE_SELECTED,
+  ENTITY_RGB,
+  hexToRgb,
+  rgbString,
+} from '../../data/graph-colors';
 import type { CaseGraphPayload, Cluster, EntityType } from '../../data/graph.model';
 import { caseGraphSignature, WorkspaceStoreService } from '../../core/state/workspace-store.service';
-
-function layoutKey(
-  egoId: string,
-  depth: 1 | 2,
-  timeStart: number,
-  timeEnd: number
-): string {
-  return `${egoId}|${depth}|${timeStart}|${timeEnd}`;
-}
-
-/** Cheap fingerprint for layout keys — avoids JSON.stringify on large position maps. */
-function forcePositionsFingerprint(pos: Record<string, { x: number; y: number }> | null): string {
-  if (!pos) return '';
-  const keys = Object.keys(pos).sort();
-  let h = 2166136261;
-  for (const k of keys) {
-    const p = pos[k];
-    h ^= k.length;
-    for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619);
-    const x = p.x;
-    const y = p.y;
-    h = Math.imul(h ^ (x * 1e6) | 0, 16777619);
-    h = Math.imul(h ^ (y * 1e6) | 0, 16777619);
-  }
-  return `${keys.length}:${(h >>> 0).toString(36)}`;
-}
+import { GraphLayoutService } from './graph-layout.service';
 
 function clusterRgbForEntity(clusters: Cluster[], entityId: string): [number, number, number] | null {
   for (const c of clusters) {
@@ -51,42 +32,10 @@ function clusterRgbForEntity(clusters: Cluster[], entityId: string): [number, nu
   return null;
 }
 
-function nodeHasFiniteXY(graph: import('graphology').UndirectedGraph, id: string): boolean {
-  const x = graph.getNodeAttribute(id, 'x');
-  const y = graph.getNodeAttribute(id, 'y');
-  return typeof x === 'number' && typeof y === 'number' && Number.isFinite(x) && Number.isFinite(y);
-}
-
-function everyNodeHasFiniteXY(graph: import('graphology').UndirectedGraph): boolean {
-  let ok = true;
-  graph.forEachNode((id) => {
-    if (!nodeHasFiniteXY(graph, id)) ok = false;
-  });
-  return ok;
-}
-
-function runForceAtlas2(graph: import('graphology').UndirectedGraph): void {
-  forceAtlas2.assign(graph, {
-    iterations: 160,
-    settings: { linLogMode: true, gravity: 1, scalingRatio: 5 },
-  });
-}
-
-/** Last resort if FA2 still leaves invalid coordinates (e.g. library edge cases). */
-function scatterMissingPositions(graph: import('graphology').UndirectedGraph): void {
-  const ids: string[] = [];
-  graph.forEachNode((id) => ids.push(id));
-  const missing = ids.filter((id) => !nodeHasFiniteXY(graph, id));
-  missing.forEach((id, k) => {
-    const a = (2 * Math.PI * k) / Math.max(missing.length, 1);
-    graph.setNodeAttribute(id, 'x', Math.cos(a) * 80);
-    graph.setNodeAttribute(id, 'y', Math.sin(a) * 80);
-  });
-}
-
 @Component({
   selector: 'app-ego-sigma',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="sigma-host" #host></div>`,
   styles: [
     `
@@ -109,6 +58,7 @@ export class EgoSigmaComponent implements OnDestroy {
   readonly caseGraph = input.required<CaseGraphPayload>();
   private readonly host = viewChild<ElementRef<HTMLDivElement>>('host');
   private readonly workspace = inject(WorkspaceStoreService);
+  private readonly layout = inject(GraphLayoutService);
 
   private sigma: Sigma | null = null;
 
@@ -128,7 +78,7 @@ export class EgoSigmaComponent implements OnDestroy {
       s.layoutMode,
       s.showClusters,
       s.forceLayoutKey,
-      forcePositionsFingerprint(s.forcePositions),
+      this.layout.forcePositionsFingerprint(s.forcePositions),
     ].join('|');
   });
 
@@ -181,7 +131,7 @@ export class EgoSigmaComponent implements OnDestroy {
       snap.timeEnd
     );
 
-    const key = layoutKey(snap.egoId, snap.depth, snap.timeStart, snap.timeEnd);
+    const key = this.layout.layoutKey(snap.egoId, snap.depth, snap.timeStart, snap.timeEnd);
 
     if (snap.layoutMode === 'force') {
       const cache = snap.forcePositions;
@@ -206,7 +156,7 @@ export class EgoSigmaComponent implements OnDestroy {
           graph.setNodeAttribute(id, 'y', p.y);
         });
       } else {
-        runForceAtlas2(graph);
+        this.layout.runForceAtlas2(graph);
         const positions: Record<string, { x: number; y: number }> = {};
         graph.forEachNode((id) => {
           positions[id] = {
@@ -217,15 +167,15 @@ export class EgoSigmaComponent implements OnDestroy {
         this.workspace.api.getState().setForceLayout(key, positions);
       }
     } else {
-      this.applyRadial(graph, snap.egoId, snap.depth);
+      this.layout.applyRadial(graph, snap.egoId, snap.depth);
       if (snap.forceLayoutKey != null || snap.forcePositions != null) {
         this.workspace.api.getState().setForceLayout(null, null);
       }
     }
 
     /* Radial bugs or stale partial position cache can leave a node without x/y — Sigma requires both. */
-    if (!everyNodeHasFiniteXY(graph)) {
-      runForceAtlas2(graph);
+    if (!this.layout.everyNodeHasFiniteXY(graph)) {
+      this.layout.runForceAtlas2(graph);
       if (snap.layoutMode === 'force') {
         const positions: Record<string, { x: number; y: number }> = {};
         graph.forEachNode((id) => {
@@ -238,8 +188,8 @@ export class EgoSigmaComponent implements OnDestroy {
       }
     }
 
-    if (!everyNodeHasFiniteXY(graph)) {
-      scatterMissingPositions(graph);
+    if (!this.layout.everyNodeHasFiniteXY(graph)) {
+      this.layout.scatterMissingPositions(graph);
     }
 
     graph.forEachNode((id, attr) => {
@@ -266,7 +216,7 @@ export class EgoSigmaComponent implements OnDestroy {
         return {
           ...data,
           size: sel ? 4 : 1.2,
-          color: sel ? '#8a6230' : 'rgba(30,26,23,0.28)',
+          color: sel ? COLOR_EDGE_SELECTED : COLOR_EDGE_DEFAULT,
         };
       },
     });
@@ -279,39 +229,4 @@ export class EgoSigmaComponent implements OnDestroy {
       this.workspace.api.getState().selectEdge(e.edge);
     });
   }
-
-  private applyRadial(graph: import('graphology').UndirectedGraph, egoId: string, depth: 1 | 2): void {
-    const r1 = 155;
-    const r2 = 265;
-    graph.setNodeAttribute(egoId, 'x', 0);
-    graph.setNodeAttribute(egoId, 'y', 0);
-
-    const neighbors: string[] = [];
-    graph.forEachUndirectedNeighbor(egoId, (n) => neighbors.push(n));
-
-    const step = (Math.PI * 2) / Math.max(neighbors.length, 1);
-    neighbors.forEach((n, i) => {
-      const a = -Math.PI / 2 + i * step;
-      graph.setNodeAttribute(n, 'x', Math.cos(a) * r1);
-      graph.setNodeAttribute(n, 'y', Math.sin(a) * r1);
-    });
-
-    if (depth === 2) {
-      const placed = new Set<string>([egoId, ...neighbors]);
-      const ring2: string[] = [];
-      graph.forEachNode((id) => {
-        if (!placed.has(id)) ring2.push(id);
-      });
-      const step2 = (Math.PI * 2) / Math.max(ring2.length, 1);
-      ring2.forEach((n, i) => {
-        const a = -Math.PI / 2 + i * step2;
-        graph.setNodeAttribute(n, 'x', Math.cos(a) * r2);
-        graph.setNodeAttribute(n, 'y', Math.sin(a) * r2);
-      });
-    }
-  }
-}
-
-function rgbString(r: number, g: number, b: number): string {
-  return `rgb(${r},${g},${b})`;
 }

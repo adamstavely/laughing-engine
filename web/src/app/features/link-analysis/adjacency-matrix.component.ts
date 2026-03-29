@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { WorkspaceStoreService } from '../../core/state/workspace-store.service';
 import { buildEgoViewContext } from '../../data/ego-graph';
 import type { CaseGraphPayload } from '../../data/graph.model';
@@ -6,6 +6,7 @@ import type { CaseGraphPayload } from '../../data/graph.model';
 @Component({
   selector: 'app-adjacency-matrix',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (ctx(); as view) {
       <p class="hint">Induced subgraph (ego depth, time window). Click a cell to select a link.</p>

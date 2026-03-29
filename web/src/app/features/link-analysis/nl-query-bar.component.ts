@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { injectMutation, injectQueryClient } from '@tanstack/angular-query-experimental';
 import { WorkspaceStoreService } from '../../core/state/workspace-store.service';
@@ -15,6 +15,7 @@ const CHIPS = [
 @Component({
   selector: 'app-nl-query-bar',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule],
   template: `
     <div class="query-bar">
@@ -120,7 +121,7 @@ const CHIPS = [
       .query-err {
         margin: 0;
         font-size: 12px;
-        color: #c45c4a;
+        color: var(--text-error);
       }
       .query-chips {
         display: flex;

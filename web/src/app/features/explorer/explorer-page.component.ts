@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { DeckExplorerComponent } from './deck-explorer.component';
 import { explorerGraphQuery } from '../../data/graph-queries';
@@ -6,6 +6,7 @@ import { explorerGraphQuery } from '../../data/graph-queries';
 @Component({
   selector: 'app-explorer-page',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DeckExplorerComponent],
   template: `
     <section class="explorer-page">
